@@ -1,1 +1,1301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#1a0a2e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="data:application/json,{}">
+<title>Holy Rosary</title>
+<style>
+:root{
+--bg1:#1a0a2e;--bg2:#2d1b69;--bg3:#1a0a2e;
+--accent:#f0d078;--accent2:#c9a84c;
+--text:#e8d5b7;--text2:#a89070;
+--card:rgba(0,0,0,0.3);--border:rgba(240,208,120,0.25);
+--mystery:#d4a0ff;--btn:rgba(240,208,120,0.15);
+--glow:rgba(240,208,120,0.4);
+}
+.theme-blue{
+--bg1:#050d1a;--bg2:#0a1628;--bg3:#050d1a;
+--accent:#7eb8f7;--accent2:#4a90d9;
+--text:#c8dff5;--text2:#7a9fc0;
+--card:rgba(0,0,0,0.35);--border:rgba(126,184,247,0.25);
+--mystery:#90caf9;--btn:rgba(126,184,247,0.15);
+--glow:rgba(126,184,247,0.4);
+}
+.theme-gold{
+--bg1:#faf6ee;--bg2:#f0e6d0;--bg3:#faf6ee;
+--accent:#7b3f00;--accent2:#a0522d;
+--text:#3d2b1f;--text2:#7a5c3e;
+--card:rgba(120,80,20,0.07);--border:rgba(139,69,19,0.2);
+--mystery:#6b3fa0;--btn:rgba(139,69,19,0.1);
+--glow:rgba(139,69,19,0.3);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+body{font-family:'Georgia',serif;background:linear-gradient(135deg,var(--bg1),var(--bg2),var(--bg3));color:var(--text);min-height:100vh;overflow-x:hidden;}
+.screen{display:none;flex-direction:column;min-height:100vh;position:relative;}
+.screen.active{display:flex;}
+button{font-family:inherit;cursor:pointer;}
 
+/* HOME */
+.home-scroll{flex:1;overflow-y:auto;padding-bottom:75px;}
+.home-hdr{text-align:center;padding:35px 20px 15px;position:relative;}
+.home-hdr h1{font-size:1.8rem;color:var(--accent);text-shadow:0 0 15px var(--glow);letter-spacing:1px;}
+.home-hdr p{color:var(--text2);font-size:0.8rem;margin-top:4px;}
+.set-icon{position:absolute;right:18px;top:38px;font-size:1.4rem;cursor:pointer;color:var(--text2);background:none;border:none;padding:6px;}
+
+.today-bar{margin:0 14px 18px;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:13px 16px;display:flex;align-items:center;gap:12px;}
+.today-bar .ti{font-size:1.6rem;}
+.today-bar .tt{font-size:0.7rem;color:var(--text2);text-transform:uppercase;letter-spacing:1px;}
+.today-bar .tm{color:var(--accent);font-size:0.95rem;font-weight:bold;}
+.today-bar .td{color:var(--mystery);font-size:0.78rem;}
+
+.hgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 14px;margin-bottom:14px;}
+.hcard{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px 12px;text-align:center;cursor:pointer;transition:transform 0.2s;overflow:hidden;}
+.hcard:active{transform:scale(0.96);}
+.hcard .ci{font-size:2rem;margin-bottom:6px;display:block;}
+.hcard .cn{color:var(--accent);font-size:0.85rem;font-weight:bold;}
+.hcard .cs{color:var(--text2);font-size:0.72rem;margin-top:3px;}
+.hcard.feat{grid-column:1/-1;padding:24px 18px;background:linear-gradient(135deg,rgba(240,208,120,0.12),rgba(201,168,76,0.06));border-color:var(--accent2);}
+.hcard.feat .ci{font-size:2.6rem;}
+.hcard.feat .cn{font-size:1.05rem;}
+
+/* BOTTOM NAV */
+.bnav{position:fixed;bottom:0;left:0;right:0;background:var(--bg1);border-top:1px solid var(--border);display:flex;z-index:100;padding-bottom:env(safe-area-inset-bottom);}
+.bnav-i{flex:1;display:flex;flex-direction:column;align-items:center;padding:9px 4px 7px;cursor:pointer;color:var(--text2);font-size:0.6rem;gap:2px;transition:color 0.2s;background:none;border:none;font-family:inherit;}
+.bnav-i .bi{font-size:1.3rem;}
+.bnav-i.act{color:var(--accent);}
+
+/* ROSARY SCREEN */
+.ros-top{padding:10px 14px 6px;display:flex;align-items:center;gap:8px;flex-shrink:0;}
+.ros-back{font-size:1.3rem;cursor:pointer;color:var(--text2);background:none;border:none;padding:4px 8px;}
+.ros-top h2{flex:1;text-align:center;color:var(--accent);font-size:0.95rem;}
+.ros-audio-btn{background:var(--btn);border:1px solid var(--border);border-radius:18px;color:var(--accent);padding:5px 10px;font-size:0.75rem;display:flex;align-items:center;gap:4px;cursor:pointer;font-family:inherit;}
+
+.mtabs{display:flex;gap:5px;padding:0 10px 7px;overflow-x:auto;scrollbar-width:none;flex-shrink:0;}
+.mtabs::-webkit-scrollbar{display:none;}
+.mtab{background:var(--btn);border:1px solid var(--border);border-radius:18px;color:var(--text);padding:5px 12px;cursor:pointer;font-size:0.75rem;white-space:nowrap;flex-shrink:0;font-family:inherit;transition:all 0.2s;}
+.mtab.act{background:rgba(240,208,120,0.22);border-color:var(--accent);color:var(--accent);}
+
+.vtoggle{display:flex;gap:6px;padding:0 10px 7px;flex-shrink:0;}
+.vbtn{flex:1;background:var(--btn);border:1px solid var(--border);border-radius:10px;color:var(--text2);padding:6px;cursor:pointer;font-size:0.75rem;text-align:center;font-family:inherit;transition:all 0.2s;}
+.vbtn.act{background:rgba(240,208,120,0.18);color:var(--accent);border-color:var(--accent);}
+
+/* SVG BEAD VIEW */
+.bead-area{flex:1;position:relative;overflow:hidden;min-height:0;}
+.bead-area svg{width:100%;height:100%;}
+.bead-area.hidden{display:none;}
+
+/* TEXT VIEW */
+.text-area{flex:1;overflow-y:auto;padding:0 14px;display:none;}
+.text-area.visible{display:block;}
+.pcard{background:var(--card);border:1px solid var(--border);border-radius:13px;padding:14px;margin-bottom:10px;transition:all 0.3s;}
+.pcard.active-card{border-color:var(--accent);box-shadow:0 0 12px var(--glow);}
+.pcard .pn{color:var(--accent);font-size:0.78rem;font-weight:bold;text-transform:uppercase;letter-spacing:1px;margin-bottom:5px;}
+.pcard .pb{font-size:0.9rem;line-height:1.6;}
+
+/* PRAYER PANEL */
+.ppanel{background:linear-gradient(to top,var(--bg1),rgba(26,10,46,0.96));border-top:1px solid var(--border);padding:10px 14px 12px;flex-shrink:0;}
+.ppanel-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;}
+.pp-label{color:var(--accent);font-size:0.8rem;font-weight:bold;}
+.pp-count{color:var(--text2);font-size:0.72rem;}
+.pp-mystery{color:var(--mystery);font-size:0.78rem;font-style:italic;margin-bottom:5px;min-height:1em;}
+.pp-scripture{color:var(--text2);font-size:0.75rem;font-style:italic;margin-bottom:5px;min-height:0;}
+.pp-text{font-size:0.88rem;line-height:1.6;max-height:80px;overflow-y:auto;margin-bottom:7px;}
+.pp-text::-webkit-scrollbar{width:3px;}
+.pp-text::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+.pbar-wrap{height:3px;background:rgba(255,255,255,0.1);border-radius:2px;margin-bottom:8px;}
+.pbar{height:100%;background:linear-gradient(90deg,var(--accent2),var(--accent));border-radius:2px;transition:width 0.3s;width:0%;}
+.pnav{display:flex;gap:7px;align-items:center;}
+.pbtn{background:var(--btn);border:1px solid var(--border);color:var(--accent);border-radius:22px;padding:9px 16px;font-size:0.82rem;font-family:inherit;cursor:pointer;transition:all 0.2s;flex-shrink:0;}
+.pbtn:active{opacity:0.6;}
+.pbtn.pri{flex:1;background:rgba(240,208,120,0.2);font-weight:bold;text-align:center;}
+
+/* AUDIO PANEL */
+.apanel{background:var(--card);border:1px solid var(--border);border-radius:14px;margin:0 10px 8px;padding:12px 14px;display:none;flex-shrink:0;}
+.apanel.vis{display:block;}
+.apanel h3{color:var(--accent);font-size:0.78rem;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;}
+.arow{display:flex;align-items:center;gap:8px;margin-bottom:7px;font-size:0.75rem;color:var(--text2);}
+.arow label{width:85px;flex-shrink:0;}
+.arow select{flex:1;background:var(--bg1);border:1px solid var(--border);color:var(--text);border-radius:7px;padding:5px 6px;font-size:0.75rem;font-family:inherit;}
+.arow input[type=range]{flex:1;height:18px;accent-color:var(--accent);}
+.arow .rv{width:32px;text-align:right;color:var(--accent);font-size:0.72rem;}
+.achips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:7px;}
+.achip{background:var(--btn);border:1px solid var(--border);border-radius:16px;color:var(--text2);padding:5px 11px;font-size:0.72rem;cursor:pointer;font-family:inherit;transition:all 0.2s;}
+.achip.act{background:rgba(240,208,120,0.2);color:var(--accent);border-color:var(--accent);}
+
+/* SETTINGS SCREEN */
+.settings-scroll{flex:1;overflow-y:auto;padding:0 14px 80px;}
+.set-hdr{padding:10px 14px 6px;display:flex;align-items:center;gap:8px;flex-shrink:0;}
+.set-hdr h2{flex:1;text-align:center;color:var(--accent);font-size:1rem;}
+.sgroup{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:12px;}
+.sgroup h3{color:var(--accent);font-size:0.8rem;text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;}
+.srow{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.05);}
+.srow:last-child{border-bottom:none;}
+.srow .sl{color:var(--text);font-size:0.85rem;}
+.srow .sr{color:var(--text2);font-size:0.8rem;}
+.srow select{background:var(--bg1);border:1px solid var(--border);color:var(--text);border-radius:7px;padding:5px 8px;font-size:0.78rem;font-family:inherit;}
+.toggle-sw{width:44px;height:24px;background:rgba(255,255,255,0.15);border-radius:12px;position:relative;cursor:pointer;transition:background 0.3s;border:none;}
+.toggle-sw.on{background:var(--accent2);}
+.toggle-sw::after{content:'';position:absolute;width:20px;height:20px;background:white;border-radius:50%;top:2px;left:2px;transition:transform 0.3s;}
+.toggle-sw.on::after{transform:translateX(20px);}
+.theme-picks{display:flex;gap:8px;}
+.theme-pick{width:32px;height:32px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:border 0.2s;}
+.theme-pick.act{border-color:var(--accent);}
+.tp-purple{background:linear-gradient(135deg,#1a0a2e,#2d1b69);}
+.tp-blue{background:linear-gradient(135deg,#050d1a,#0a1628);}
+.tp-gold{background:linear-gradient(135deg,#f5f0e8,#f0e6d0);}
+
+/* CUSTOMIZE PRAYERS */
+.cust-modal{position:fixed;inset:0;background:rgba(0,0,0,0.8);z-index:200;display:none;align-items:flex-end;justify-content:center;}
+.cust-modal.vis{display:flex;}
+.cust-body{background:var(--bg2);border:1px solid var(--border);border-radius:18px 18px 0 0;width:100%;max-width:600px;max-height:80vh;display:flex;flex-direction:column;padding:16px;}
+.cust-body h3{color:var(--accent);text-align:center;margin-bottom:12px;}
+.cust-list{flex:1;overflow-y:auto;margin-bottom:10px;}
+.cust-item{display:flex;align-items:center;gap:8px;padding:8px;background:var(--card);border:1px solid var(--border);border-radius:10px;margin-bottom:6px;}
+.cust-item .ci-name{flex:1;font-size:0.82rem;}
+.cust-item button{background:none;border:none;color:var(--text2);font-size:1rem;padding:4px 6px;cursor:pointer;}
+.cust-add{display:flex;gap:6px;}
+.cust-add input{flex:1;background:var(--card);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:8px 10px;font-size:0.8rem;font-family:inherit;}
+.cust-add button{background:var(--accent2);border:none;color:var(--bg1);border-radius:8px;padding:8px 14px;font-size:0.8rem;font-family:inherit;font-weight:bold;cursor:pointer;}
+.cust-close{background:var(--btn);border:1px solid var(--border);color:var(--accent);border-radius:10px;padding:10px;text-align:center;font-size:0.85rem;cursor:pointer;font-family:inherit;margin-top:4px;}
+
+/* ABOUT */
+.about-box{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;margin:12px 14px;text-align:center;}
+.about-box h3{color:var(--accent);margin-bottom:8px;}
+.about-box p{color:var(--text2);font-size:0.82rem;line-height:1.5;}
+
+/* Animation */
+.fade-in{animation:fadeIn 0.3s ease;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+</style>
+</head>
+<body>
+
+<!-- ==================== HOME SCREEN ==================== -->
+<div class="screen active" id="homeScreen">
+<div class="home-scroll">
+  <div class="home-hdr">
+    <h1>📿 Holy Rosary</h1>
+    <p>Pray with devotion</p>
+    <button class="set-icon" onclick="showScreen('settingsScreen')">⚙️</button>
+  </div>
+
+  <div class="today-bar" id="todayBar">
+    <span class="ti">🕊️</span>
+    <div style="flex:1">
+      <div class="tt">Today's Mystery</div>
+      <div class="tm" id="todayMystery"></div>
+      <div class="td" id="todayDay"></div>
+    </div>
+  </div>
+
+  <div class="hgrid">
+    <div class="hcard feat" onclick="startRosary()">
+      <span class="ci">📿</span>
+      <div class="cn">Pray the Rosary</div>
+      <div class="cs">Start today's mystery</div>
+    </div>
+    <div class="hcard" onclick="startDivineMercy()">
+      <span class="ci">🙏</span>
+      <div class="cn">Divine Mercy</div>
+      <div class="cs">Chaplet</div>
+    </div>
+    <div class="hcard" onclick="startStations()">
+      <span class="ci">✝️</span>
+      <div class="cn">Stations</div>
+      <div class="cs">of the Cross</div>
+    </div>
+    <div class="hcard" onclick="showScreen('libraryScreen')">
+      <span class="ci">📚</span>
+      <div class="cn">Prayer Library</div>
+      <div class="cs">100+ prayers</div>
+    </div>
+    <div class="hcard" onclick="showScreen('listsScreen')">
+      <span class="ci">📋</span>
+      <div class="cn">My Lists</div>
+      <div class="cs">Custom prayer lists</div>
+    </div>
+  </div>
+</div>
+<div class="bnav">
+  <button class="bnav-i act" onclick="showScreen('homeScreen')"><span class="bi">🏠</span>Home</button>
+  <button class="bnav-i" onclick="startRosary()"><span class="bi">📿</span>Rosary</button>
+  <button class="bnav-i" onclick="showScreen('libraryScreen')"><span class="bi">📚</span>Prayers</button>
+  <button class="bnav-i" onclick="showScreen('settingsScreen')"><span class="bi">⚙️</span>Settings</button>
+</div>
+</div>
+
+<!-- ==================== ROSARY SCREEN ==================== -->
+<div class="screen" id="rosaryScreen">
+<div class="ros-top">
+  <button class="ros-back" onclick="showScreen('homeScreen')">←</button>
+  <h2>Holy Rosary</h2>
+  <button class="ros-audio-btn" onclick="toggleAudioPanel()">🎵 Audio</button>
+</div>
+<div class="mtabs" id="mysteryTabs"></div>
+<div class="vtoggle">
+  <button class="vbtn act" id="vbtnVisual" onclick="setView('visual')">📿 Beads</button>
+  <button class="vbtn" id="vbtnText" onclick="setView('text')">📖 Text</button>
+</div>
+<div class="apanel" id="audioPanel">
+  <h3>🔊 Audio Controls</h3>
+  <div class="achips">
+    <button class="achip act" id="chipSolo" onclick="setVoiceMode('solo')">Solo Voice</button>
+    <button class="achip" id="chipAlt" onclick="setVoiceMode('alt')">Leader/Response</button>
+  </div>
+  <div class="arow"><label>Voice 1:</label><select id="voice1Select"></select></div>
+  <div class="arow" id="voice2Row" style="display:none"><label>Voice 2:</label><select id="voice2Select"></select></div>
+  <div class="arow"><label>Speed:</label><input type="range" id="speedSlider" min="0.5" max="2" step="0.25" value="1"><span class="rv" id="speedVal">1x</span></div>
+  <div class="arow"><label>🎵 Music:</label><button class="toggle-sw" id="musicToggle" onclick="toggleMusic()"></button><input type="range" id="musicVol" min="0" max="100" value="30" style="flex:1" oninput="setMusicVol(this.value)"></div>
+  <div class="arow"><label>🔇 Mute All:</label><button class="toggle-sw" id="muteToggle" onclick="toggleMute()"></button></div>
+  <div class="achips">
+    <button class="achip" id="chipAutoPlay" onclick="toggleAutoPlay()">▶ Auto-Play</button>
+    <button class="achip" id="chipBgPlay" onclick="toggleBgPlay()">🔄 Background</button>
+  </div>
+</div>
+<div class="bead-area" id="beadArea">
+  <svg id="beadSvg" viewBox="0 0 360 400"></svg>
+</div>
+<div class="text-area" id="textArea"></div>
+<div class="ppanel">
+  <div class="ppanel-hdr">
+    <span class="pp-label" id="ppLabel">Begin the Rosary</span>
+    <span class="pp-count" id="ppCount"></span>
+  </div>
+  <div class="pp-mystery" id="ppMystery"></div>
+  <div class="pp-scripture" id="ppScripture"></div>
+  <div class="pp-text" id="ppText">Select a mystery and press Start to begin.</div>
+  <div class="pbar-wrap"><div class="pbar" id="pbar"></div></div>
+  <div class="pnav">
+    <button class="pbtn" onclick="prevStep()">⬅</button>
+    <button class="pbtn pri" id="nextBtn" onclick="nextStep()">Start ➡</button>
+    <button class="pbtn" onclick="speakCurrent()">🔊</button>
+    <button class="pbtn" onclick="resetRosary()">🔄</button>
+  </div>
+</div>
+</div>
+
+<!-- ==================== SETTINGS SCREEN ==================== -->
+<div class="screen" id="settingsScreen">
+<div class="set-hdr">
+  <button class="ros-back" onclick="showScreen('homeScreen')">←</button>
+  <h2>Settings</h2>
+  <div style="width:30px"></div>
+</div>
+<div class="settings-scroll">
+  <div class="sgroup">
+    <h3>🎨 Theme</h3>
+    <div class="srow">
+      <span class="sl">Color Theme</span>
+      <div class="theme-picks">
+        <div class="theme-pick tp-purple act" data-theme="" onclick="setTheme(this,'')"></div>
+        <div class="theme-pick tp-blue" data-theme="theme-blue" onclick="setTheme(this,'theme-blue')"></div>
+        <div class="theme-pick tp-gold" data-theme="theme-gold" onclick="setTheme(this,'theme-gold')"></div>
+      </div>
+    </div>
+  </div>
+  <div class="sgroup">
+    <h3>🔊 Audio</h3>
+    <div class="srow"><span class="sl">Voice</span><select id="setVoice" onchange="applyVoiceSetting()"></select></div>
+    <div class="srow"><span class="sl">Speed</span><select id="setSpeed" onchange="applySpeedSetting()">
+      <option value="0.5">0.5x</option><option value="0.75">0.75x</option><option value="1" selected>1x</option>
+      <option value="1.25">1.25x</option><option value="1.5">1.5x</option><option value="2">2x</option>
+    </select></div>
+    <div class="srow"><span class="sl">Background Music</span><button class="toggle-sw" id="setMusicTog" onclick="toggleSettingMusic(this)"></button></div>
+    <div class="srow"><span class="sl">Keep Screen Awake</span><button class="toggle-sw" id="setWakeTog" onclick="toggleWakeLock(this)"></button></div>
+  </div>
+  <div class="sgroup">
+    <h3>🌍 Language</h3>
+    <div class="srow"><span class="sl">Prayer Language</span><select id="setLang" onchange="setLanguage(this.value)">
+      <option value="en">English</option><option value="la">Latin</option>
+    </select></div>
+  </div>
+  <div class="sgroup">
+    <h3>📿 Customize Rosary</h3>
+    <div class="srow" style="cursor:pointer" onclick="openCustomize('decade')"><span class="sl">Decade Prayers</span><span class="sr">Edit →</span></div>
+    <div class="srow" style="cursor:pointer" onclick="openCustomize('closing')"><span class="sl">Closing Prayers</span><span class="sr">Edit →</span></div>
+  </div>
+  <div class="sgroup">
+    <h3>📖 Display</h3>
+    <div class="srow"><span class="sl">Default View</span><select id="setView" onchange="saveSettings()">
+      <option value="visual">Visual Beads</option><option value="text">Text View</option>
+    </select></div>
+  </div>
+  <div class="about-box">
+    <h3>📿 Holy Rosary App</h3>
+    <p>Version 2.0<br>A devotional prayer companion.<br>Made with faith and love.</p>
+  </div>
+</div>
+<div class="bnav">
+  <button class="bnav-i" onclick="showScreen('homeScreen')"><span class="bi">🏠</span>Home</button>
+  <button class="bnav-i" onclick="startRosary()"><span class="bi">📿</span>Rosary</button>
+  <button class="bnav-i" onclick="showScreen('libraryScreen')"><span class="bi">📚</span>Prayers</button>
+  <button class="bnav-i act" onclick="showScreen('settingsScreen')"><span class="bi">⚙️</span>Settings</button>
+</div>
+</div>
+
+<!-- ==================== PRAYER LIBRARY SCREEN (placeholder) ==================== -->
+<div class="screen" id="libraryScreen">
+<div class="set-hdr">
+  <button class="ros-back" onclick="showScreen('homeScreen')">←</button>
+  <h2>Prayer Library</h2>
+  <div style="width:30px"></div>
+</div>
+<div class="settings-scroll">
+  <div class="about-box"><h3>📚</h3><p>Coming in Stage 2 — 100+ prayers with search, categories, and audio.</p></div>
+</div>
+<div class="bnav">
+  <button class="bnav-i" onclick="showScreen('homeScreen')"><span class="bi">🏠</span>Home</button>
+  <button class="bnav-i" onclick="startRosary()"><span class="bi">📿</span>Rosary</button>
+  <button class="bnav-i act" onclick="showScreen('libraryScreen')"><span class="bi">📚</span>Prayers</button>
+  <button class="bnav-i" onclick="showScreen('settingsScreen')"><span class="bi">⚙️</span>Settings</button>
+</div>
+</div>
+
+<!-- LISTS placeholder -->
+<div class="screen" id="listsScreen">
+<div class="set-hdr">
+  <button class="ros-back" onclick="showScreen('homeScreen')">←</button>
+  <h2>My Prayer Lists</h2>
+  <div style="width:30px"></div>
+</div>
+<div class="settings-scroll">
+  <div class="about-box"><h3>📋</h3><p>Coming in Stage 2 — Create custom prayer lists for any occasion.</p></div>
+</div>
+<div class="bnav">
+  <button class="bnav-i" onclick="showScreen('homeScreen')"><span class="bi">🏠</span>Home</button>
+  <button class="bnav-i" onclick="startRosary()"><span class="bi">📿</span>Rosary</button>
+  <button class="bnav-i" onclick="showScreen('libraryScreen')"><span class="bi">📚</span>Prayers</button>
+  <button class="bnav-i" onclick="showScreen('settingsScreen')"><span class="bi">⚙️</span>Settings</button>
+</div>
+</div>
+
+<!-- CUSTOMIZE MODAL -->
+<div class="cust-modal" id="custModal">
+<div class="cust-body">
+  <h3 id="custTitle">Customize Prayers</h3>
+  <div class="cust-list" id="custList"></div>
+  <div class="cust-add">
+    <input id="custInput" placeholder="Add custom prayer text...">
+    <button onclick="addCustomPrayer()">Add</button>
+  </div>
+  <button class="cust-close" onclick="closeCustomize()">Done</button>
+</div>
+</div>
+
+<script>
+// ===================== DATA =====================
+const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const DAY_MYSTERY = ['Glorious','Joyful','Sorrowful','Glorious','Luminous','Sorrowful','Joyful'];
+
+const mysteries = {
+  Joyful:[
+    {t:"The Annunciation",d:"The Angel Gabriel announces to Mary.",s:"Luke 1:26-38",r:"In the quiet of Nazareth, heaven reached down to earth, and a young woman's 'yes' changed everything."},
+    {t:"The Visitation",d:"Mary visits her cousin Elizabeth.",s:"Luke 1:39-56",r:"Mary hastened to share her joy, and Elizabeth's child leaped in recognition of the Lord."},
+    {t:"The Nativity",d:"Jesus is born in Bethlehem.",s:"Luke 2:1-20",r:"The King of Kings entered the world in poverty, wrapped in swaddling clothes, laid in a manger."},
+    {t:"The Presentation",d:"Jesus is presented in the Temple.",s:"Luke 2:22-40",r:"Mary and Joseph offered their Son to God, and Simeon recognized the light of the nations."},
+    {t:"Finding in the Temple",d:"The child Jesus is found teaching.",s:"Luke 2:41-52",r:"Even at twelve, Jesus revealed His Father's house was where He belonged."}
+  ],
+  Sorrowful:[
+    {t:"Agony in the Garden",d:"Jesus prays in Gethsemane.",s:"Matthew 26:36-46",r:"In His darkest hour, Jesus surrendered His will to the Father, sweating drops of blood."},
+    {t:"Scourging at the Pillar",d:"Jesus is scourged.",s:"John 19:1",r:"Each stripe upon His body bore the weight of our transgressions."},
+    {t:"Crowning with Thorns",d:"A crown of thorns is placed on Jesus' head.",s:"Matthew 27:27-31",r:"They mocked the King, not knowing they crowned the One who would conquer death itself."},
+    {t:"Carrying of the Cross",d:"Jesus carries His cross to Calvary.",s:"John 19:17",r:"Step by step, He bore the cross — and all our burdens with it."},
+    {t:"The Crucifixion",d:"Jesus is nailed to the cross and dies.",s:"John 19:18-30",r:"'It is finished.' In His last breath, mercy triumphed over judgment."}
+  ],
+  Glorious:[
+    {t:"The Resurrection",d:"Jesus rises on the third day.",s:"Matthew 28:1-10",r:"The stone was rolled away, death was defeated, and hope was reborn."},
+    {t:"The Ascension",d:"Jesus ascends into Heaven.",s:"Acts 1:9-11",r:"He ascended in glory, but promised He would not leave us orphans."},
+    {t:"Descent of the Holy Spirit",d:"The Holy Spirit descends at Pentecost.",s:"Acts 2:1-13",r:"Tongues of fire rested upon them, and fear gave way to fearless proclamation."},
+    {t:"The Assumption",d:"Mary is assumed into Heaven.",s:"Revelation 12:1",r:"She who bore the Author of Life was herself carried into eternal life."},
+    {t:"Coronation of Mary",d:"Mary is crowned Queen of Heaven.",s:"Revelation 12:1-6",r:"The humble handmaid was exalted, a crown of twelve stars upon her head."}
+  ],
+  Luminous:[
+    {t:"Baptism of Jesus",d:"Jesus is baptized in the Jordan.",s:"Matthew 3:13-17",r:"The heavens opened and the Father declared: 'This is my beloved Son.'"},
+    {t:"Wedding at Cana",d:"Jesus turns water into wine.",s:"John 2:1-12",r:"At His mother's request, Jesus revealed His glory, transforming the ordinary into the extraordinary."},
+    {t:"Proclamation of the Kingdom",d:"Jesus proclaims the Kingdom.",s:"Mark 1:14-15",r:"'Repent and believe' — an invitation to enter the Kingdom that has no end."},
+    {t:"The Transfiguration",d:"Jesus is transfigured on Mount Tabor.",s:"Matthew 17:1-8",r:"His face shone like the sun, a glimpse of the glory hidden within."},
+    {t:"Institution of the Eucharist",d:"Jesus institutes the Eucharist.",s:"Luke 22:14-20",r:"'This is my Body' — the greatest gift, given again and again until the end of time."}
+  ]
+};
+
+const prayers_en = {
+  signCross: "In the name of the Father, and of the Son, and of the Holy Spirit. Amen.",
+  creed: "I believe in God, the Father Almighty, Creator of Heaven and earth; and in Jesus Christ, His only Son, Our Lord; who was conceived by the Holy Spirit, born of the Virgin Mary, suffered under Pontius Pilate, was crucified, died, and was buried. He descended into Hell; the third day He rose again from the dead. He ascended into Heaven, and sits at the right hand of God, the Father Almighty; from thence He shall come to judge the living and the dead. I believe in the Holy Spirit, the Holy Catholic Church, the communion of Saints, the forgiveness of sins, the resurrection of the body, and life everlasting. Amen.",
+  ourFather: "Our Father, who art in Heaven, hallowed be Thy name; Thy kingdom come; Thy will be done on earth as it is in Heaven. Give us this day our daily bread; and forgive us our trespasses as we forgive those who trespass against us; and lead us not into temptation, but deliver us from evil. Amen.",
+  hailMary: "Hail Mary, full of grace, the Lord is with thee. Blessed art thou among women, and blessed is the fruit of thy womb, Jesus. Holy Mary, Mother of God, pray for us sinners, now and at the hour of our death. Amen.",
+  hailMaryP1: "Hail Mary, full of grace, the Lord is with thee. Blessed art thou among women, and blessed is the fruit of thy womb, Jesus.",
+  hailMaryP2: "Holy Mary, Mother of God, pray for us sinners, now and at the hour of our death. Amen.",
+  gloryBe: "Glory be to the Father, and to the Son, and to the Holy Spirit. As it was in the beginning, is now, and ever shall be, world without end. Amen.",
+  fatima: "O my Jesus, forgive us our sins, save us from the fires of Hell; lead all souls to Heaven, especially those in most need of Thy mercy. Amen.",
+  hailHolyQueen: "Hail, Holy Queen, Mother of Mercy, our life, our sweetness and our hope. To thee do we cry, poor banished children of Eve; to thee do we send up our sighs, mourning and weeping in this valley of tears. Turn then, most gracious Advocate, thine eyes of mercy toward us, and after this our exile, show unto us the blessed fruit of thy womb, Jesus. O clement, O loving, O sweet Virgin Mary! Pray for us, O Holy Mother of God, that we may be made worthy of the promises of Christ. Amen.",
+  finalPrayer: "Let us pray. O God, whose Only Begotten Son, by His life, Death, and Resurrection, has purchased for us the rewards of eternal life; grant, we beseech Thee, that by meditating upon these mysteries of the Most Holy Rosary of the Blessed Virgin Mary, we may imitate what they contain and obtain what they promise, through the same Christ Our Lord. Amen.",
+  stMichael: "Saint Michael the Archangel, defend us in battle. Be our protection against the wickedness and snares of the Devil. May God rebuke him, we humbly pray, and do thou, O Prince of the heavenly hosts, by the power of God, cast into Hell Satan, and all the evil spirits, who prowl about the world seeking the ruin of souls. Amen.",
+  closingSign: "In the name of the Father, and of the Son, and of the Holy Spirit. Amen.",
+  eternalRest: "Eternal rest grant unto them, O Lord, and let perpetual light shine upon them. May they rest in peace. Amen."
+};
+
+const prayers_la = {
+  signCross: "In nomine Patris, et Filii, et Spiritus Sancti. Amen.",
+  creed: "Credo in Deum Patrem omnipotentem, Creatorem caeli et terrae, et in Iesum Christum, Filium Eius unicum, Dominum nostrum, qui conceptus est de Spiritu Sancto, natus ex Maria Virgine, passus sub Pontio Pilato, crucifixus, mortuus, et sepultus, descendit ad inferos, tertia die resurrexit a mortuis, ascendit ad caelos, sedet ad dexteram Dei Patris omnipotentis, inde venturus est iudicare vivos et mortuos. Credo in Spiritum Sanctum, sanctam Ecclesiam catholicam, sanctorum communionem, remissionem peccatorum, carnis resurrectionem, vitam aeternam. Amen.",
+  ourFather: "Pater noster, qui es in caelis, sanctificetur nomen tuum. Adveniat regnum tuum. Fiat voluntas tua, sicut in caelo et in terra. Panem nostrum quotidianum da nobis hodie, et dimitte nobis debita nostra sicut et nos dimittimus debitoribus nostris. Et ne nos inducas in tentationem, sed libera nos a malo. Amen.",
+  hailMary: "Ave Maria, gratia plena, Dominus tecum. Benedicta tu in mulieribus, et benedictus fructus ventris tui, Iesus. Sancta Maria, Mater Dei, ora pro nobis peccatoribus, nunc et in hora mortis nostrae. Amen.",
+  hailMaryP1: "Ave Maria, gratia plena, Dominus tecum. Benedicta tu in mulieribus, et benedictus fructus ventris tui, Iesus.",
+  hailMaryP2: "Sancta Maria, Mater Dei, ora pro nobis peccatoribus, nunc et in hora mortis nostrae. Amen.",
+  gloryBe: "Gloria Patri, et Filio, et Spiritui Sancto. Sicut erat in principio, et nunc, et semper, et in saecula saeculorum. Amen.",
+  fatima: "O mi Iesu, dimitte nobis debita nostra, salva nos ab igne inferni, perduc in caelum omnes animas, praesertim eas, quae misericordiae tuae maxime indigent. Amen.",
+  hailHolyQueen: "Salve, Regina, Mater misericordiae, vita, dulcedo, et spes nostra, salve. Ad te clamamus, exsules filii Hevae. Ad te suspiramus, gementes et flentes in hac lacrimarum valle. Eia, ergo, advocata nostra, illos tuos misericordes oculos ad nos converte. Et Iesum, benedictum fructum ventris tui, nobis post hoc exsilium ostende. O clemens, O pia, O dulcis Virgo Maria. Ora pro nobis, sancta Dei Genetrix, ut digni efficiamur promissionibus Christi. Amen.",
+  finalPrayer: "Oremus. Deus, cuius Unigenitus per vitam, mortem et resurrectionem suam nobis salutis aeternae praemia comparavit: concede, quaesumus; ut haec mysteria sacratissimo beatae Mariae Virginis Rosario recolentes, et imitemur quod continent, et quod promittunt assequamur. Per eundem Christum Dominum nostrum. Amen.",
+  stMichael: "Sancte Michael Archangele, defende nos in proelio; contra nequitiam et insidias diaboli esto praesidium. Imperet illi Deus, supplices deprecamur: tuque, Princeps militiae caelestis, Satanam aliosque spiritus malignos, qui ad perditionem animarum pervagantur in mundo, divina virtute in infernum detrude. Amen.",
+  closingSign: "In nomine Patris, et Filii, et Spiritus Sancti. Amen.",
+  eternalRest: "Requiem aeternam dona eis, Domine, et lux perpetua luceat eis. Requiescant in pace. Amen."
+};
+
+// ===================== STATE =====================
+let S = {
+  theme: '',
+  lang: 'en',
+  voiceMode: 'solo',
+  voice1: 0,
+  voice2: 0,
+  speed: 1,
+  musicOn: false,
+  musicVol: 30,
+  muteAll: false,
+  autoPlay: false,
+  bgPlay: false,
+  wakelock: false,
+  defaultView: 'visual',
+  decadePrayers: ['fatima'],
+  closingPrayers: ['hailHolyQueen','finalPrayer','stMichael','closingSign'],
+  customPrayers: {}
+};
+
+let currentMystery = null;
+let rosaryStep = -1;
+let rosarySequence = [];
+let currentView = 'visual';
+let audioCtx = null;
+let musicGain = null;
+let musicOsc = [];
+let isSpeaking = false;
+let autoPlayActive = false;
+let wakeLockSentinel = null;
+let voices = [];
+
+// Load settings
+try {
+  const saved = localStorage.getItem('rosarySettings');
+  if (saved) Object.assign(S, JSON.parse(saved));
+} catch(e) {}
+
+function saveSettings() {
+  try { localStorage.setItem('rosarySettings', JSON.stringify(S)); } catch(e) {}
+}
+
+// ===================== INIT =====================
+function init() {
+  const d = new Date();
+  const day = d.getDay();
+  const dayName = DAYS[day];
+  const todayMystery = DAY_MYSTERY[day];
+  currentMystery = todayMystery;
+
+  document.getElementById('todayMystery').textContent = todayMystery + ' Mysteries';
+  document.getElementById('todayDay').textContent = dayName;
+
+  applyTheme(S.theme);
+  buildMysteryTabs();
+  buildVoiceSelects();
+  applySavedSettings();
+
+  if ('speechSynthesis' in window) {
+    speechSynthesis.onvoiceschanged = buildVoiceSelects;
+  }
+}
+
+function applySavedSettings() {
+  document.getElementById('setLang').value = S.lang;
+  document.getElementById('setSpeed').value = S.speed;
+  document.getElementById('setView').value = S.defaultView;
+  currentView = S.defaultView;
+
+  if (S.musicOn) document.getElementById('setMusicTog').classList.add('on');
+  if (S.wakelock) document.getElementById('setWakeTog').classList.add('on');
+
+  document.querySelectorAll('.theme-pick').forEach(p => {
+    p.classList.toggle('act', p.dataset.theme === S.theme);
+  });
+}
+
+// ===================== SCREENS =====================
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.bnav-i').forEach(b => b.classList.remove('act'));
+}
+
+// ===================== THEME =====================
+function setTheme(el, theme) {
+  document.querySelectorAll('.theme-pick').forEach(p => p.classList.remove('act'));
+  el.classList.add('act');
+  S.theme = theme;
+  applyTheme(theme);
+  saveSettings();
+}
+
+function applyTheme(theme) {
+  document.body.className = theme;
+}
+
+// ===================== MYSTERY TABS =====================
+function buildMysteryTabs() {
+  const container = document.getElementById('mysteryTabs');
+  container.innerHTML = '';
+  ['Joyful','Sorrowful','Glorious','Luminous'].forEach(m => {
+    const btn = document.createElement('button');
+    btn.className = 'mtab' + (m === currentMystery ? ' act' : '');
+    btn.textContent = m;
+    btn.onclick = () => selectMystery(m);
+    container.appendChild(btn);
+  });
+}
+
+function selectMystery(m) {
+  currentMystery = m;
+  document.querySelectorAll('.mtab').forEach(b => b.classList.toggle('act', b.textContent === m));
+  if (rosaryStep >= 0) buildRosarySequence();
+  updateRosaryDisplay();
+  drawBeads();
+}
+
+// ===================== VOICE =====================
+function buildVoiceSelects() {
+  voices = speechSynthesis.getVoices();
+  const sel1 = document.getElementById('voice1Select');
+  const sel2 = document.getElementById('voice2Select');
+  const setSel = document.getElementById('setVoice');
+  [sel1, sel2, setSel].forEach(sel => {
+    sel.innerHTML = '';
+    voices.forEach((v, i) => {
+      const opt = document.createElement('option');
+      opt.value = i;
+      opt.textContent = v.name.substring(0, 30) + (v.lang ? ` (${v.lang})` : '');
+      sel.appendChild(opt);
+    });
+  });
+  if (voices.length > 0) {
+    sel1.value = S.voice1;
+    sel2.value = S.voice2;
+    setSel.value = S.voice1;
+  }
+}
+
+function setVoiceMode(mode) {
+  S.voiceMode = mode;
+  document.getElementById('chipSolo').classList.toggle('act', mode === 'solo');
+  document.getElementById('chipAlt').classList.toggle('act', mode === 'alt');
+  document.getElementById('voice2Row').style.display = mode === 'alt' ? 'flex' : 'none';
+  saveSettings();
+}
+
+// ===================== TTS =====================
+function speakText(text, voiceIdx, onEnd) {
+  if (S.muteAll || !('speechSynthesis' in window)) { if (onEnd) onEnd(); return; }
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.rate = S.speed;
+  if (voices[voiceIdx]) u.voice = voices[voiceIdx];
+  u.onend = () => { isSpeaking = false; if (onEnd) onEnd(); };
+  u.onerror = () => { isSpeaking = false; if (onEnd) onEnd(); };
+  isSpeaking = true;
+  speechSynthesis.speak(u);
+}
+
+function speakAlternating(part1, part2, onEnd) {
+  const v1 = parseInt(document.getElementById('voice1Select').value) || 0;
+  const v2 = parseInt(document.getElementById('voice2Select').value) || 0;
+  speakText(part1, v1, () => {
+    setTimeout(() => speakText(part2, v2, onEnd), 300);
+  });
+}
+
+function speakCurrent() {
+  if (rosaryStep < 0 || rosaryStep >= rosarySequence.length) return;
+  const step = rosarySequence[rosaryStep];
+  const p = getP();
+  const v1 = parseInt(document.getElementById('voice1Select').value) || 0;
+
+  if (S.voiceMode === 'alt' && step.key === 'hailMary') {
+    speakAlternating(p.hailMaryP1, p.hailMaryP2);
+  } else {
+    speakText(step.text || p[step.key] || '', v1);
+  }
+}
+
+// ===================== AUTO PLAY =====================
+function toggleAutoPlay() {
+  autoPlayActive = !autoPlayActive;
+  document.getElementById('chipAutoPlay').classList.toggle('act', autoPlayActive);
+  if (autoPlayActive && rosaryStep >= 0) autoPlayNext();
+}
+
+function autoPlayNext() {
+  if (!autoPlayActive) return;
+  if (rosaryStep < 0) { rosaryStep = 0; updateRosaryDisplay(); }
+  const step = rosarySequence[rosaryStep];
+  if (!step) { autoPlayActive = false; document.getElementById('chipAutoPlay').classList.remove('act'); return; }
+  const p = getP();
+  const v1 = parseInt(document.getElementById('voice1Select').value) || 0;
+  const onDone = () => {
+    if (!autoPlayActive) return;
+    setTimeout(() => {
+      if (rosaryStep < rosarySequence.length - 1) {
+        rosaryStep++;
+        updateRosaryDisplay();
+        autoPlayNext();
+      } else {
+        autoPlayActive = false;
+        document.getElementById('chipAutoPlay').classList.remove('act');
+      }
+    }, 600);
+  };
+
+  if (S.voiceMode === 'alt' && step.key === 'hailMary') {
+    speakAlternating(p.hailMaryP1, p.hailMaryP2, onDone);
+  } else {
+    speakText(step.text || p[step.key] || '', v1, onDone);
+  }
+}
+
+function toggleBgPlay() {
+  S.bgPlay = !S.bgPlay;
+  document.getElementById('chipBgPlay').classList.toggle('act', S.bgPlay);
+  saveSettings();
+}
+
+// ===================== BACKGROUND MUSIC (Web Audio API) =====================
+function initAudio() {
+  if (audioCtx) return;
+  audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  musicGain = audioCtx.createGain();
+  musicGain.gain.value = S.musicVol / 300;
+
+  const reverb = audioCtx.createConvolver();
+  const len = audioCtx.sampleRate * 3;
+  const buf = audioCtx.createBuffer(2, len, audioCtx.sampleRate);
+  for (let ch = 0; ch < 2; ch++) {
+    const d = buf.getChannelData(ch);
+    for (let i = 0; i < len; i++) {
+      d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.5);
+    }
+  }
+  reverb.buffer = buf;
+  musicGain.connect(reverb);
+  reverb.connect(audioCtx.destination);
+
+  // Gregorian-style drone
+  const notes = [130.81, 164.81, 196.0, 261.63]; // C3, E3, G3, C4
+  notes.forEach((freq, i) => {
+    const osc = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    osc.type = i < 2 ? 'sine' : 'triangle';
+    osc.frequency.value = freq;
+    g.gain.value = 0.04 - i * 0.008;
+    osc.connect(g);
+    g.connect(musicGain);
+    osc.start();
+    musicOsc.push({ osc, gain: g });
+  });
+
+  // Slow melody
+  playChantMelody();
+}
+
+function playChantMelody() {
+  if (!audioCtx || !S.musicOn) return;
+  const melodyNotes = [261.63, 293.66, 329.63, 293.66, 261.63, 246.94, 261.63, 329.63, 349.23, 329.63, 293.66, 261.63];
+  const osc = audioCtx.createOscillator();
+  const g = audioCtx.createGain();
+  osc.type = 'sine';
+  g.gain.value = 0;
+  osc.connect(g);
+  g.connect(musicGain);
+  osc.start();
+
+  let t = audioCtx.currentTime;
+  melodyNotes.forEach((note, i) => {
+    osc.frequency.setValueAtTime(note, t + i * 2.5);
+    g.gain.setValueAtTime(0, t + i * 2.5);
+    g.gain.linearRampToValueAtTime(0.025, t + i * 2.5 + 0.8);
+    g.gain.linearRampToValueAtTime(0, t + i * 2.5 + 2.3);
+  });
+
+  osc.stop(t + melodyNotes.length * 2.5 + 1);
+  osc.onended = () => { if (S.musicOn) setTimeout(playChantMelody, 3000); };
+}
+
+function toggleMusic() {
+  S.musicOn = !S.musicOn;
+  document.getElementById('musicToggle').classList.toggle('on', S.musicOn);
+  if (S.musicOn) { initAudio(); } else { stopMusic(); }
+  saveSettings();
+}
+
+function stopMusic() {
+  musicOsc.forEach(m => { try { m.osc.stop(); } catch(e) {} });
+  musicOsc = [];
+  if (audioCtx) { audioCtx.close(); audioCtx = null; musicGain = null; }
+}
+
+function setMusicVol(v) {
+  S.musicVol = parseInt(v);
+  if (musicGain) musicGain.gain.value = v / 300;
+  saveSettings();
+}
+
+function toggleMute() {
+  S.muteAll = !S.muteAll;
+  document.getElementById('muteToggle').classList.toggle('on', S.muteAll);
+  if (S.muteAll) { speechSynthesis.cancel(); if (musicGain) musicGain.gain.value = 0; }
+  else { if (musicGain) musicGain.gain.value = S.musicVol / 300; }
+  saveSettings();
+}
+
+function toggleSettingMusic(el) {
+  S.musicOn = !S.musicOn;
+  el.classList.toggle('on', S.musicOn);
+  if (S.musicOn) initAudio(); else stopMusic();
+  saveSettings();
+}
+
+function toggleAudioPanel() {
+  document.getElementById('audioPanel').classList.toggle('vis');
+}
+
+// ===================== WAKE LOCK =====================
+async function toggleWakeLock(el) {
+  S.wakelock = !S.wakelock;
+  el.classList.toggle('on', S.wakelock);
+  if (S.wakelock && 'wakeLock' in navigator) {
+    try { wakeLockSentinel = await navigator.wakeLock.request('screen'); } catch(e) {}
+  } else if (wakeLockSentinel) {
+    wakeLockSentinel.release(); wakeLockSentinel = null;
+  }
+  saveSettings();
+}
+
+// ===================== LANGUAGE =====================
+function setLanguage(lang) {
+  S.lang = lang;
+  if (rosaryStep >= 0) { buildRosarySequence(); updateRosaryDisplay(); }
+  saveSettings();
+}
+
+function getP() { return S.lang === 'la' ? prayers_la : prayers_en; }
+
+// ===================== SETTINGS APPLY =====================
+function applyVoiceSetting() {
+  S.voice1 = parseInt(document.getElementById('setVoice').value);
+  document.getElementById('voice1Select').value = S.voice1;
+  saveSettings();
+}
+function applySpeedSetting() {
+  S.speed = parseFloat(document.getElementById('setSpeed').value);
+  document.getElementById('speedSlider').value = S.speed;
+  document.getElementById('speedVal').textContent = S.speed + 'x';
+  saveSettings();
+}
+
+// Speed slider on rosary screen
+document.getElementById('speedSlider').addEventListener('input', function() {
+  S.speed = parseFloat(this.value);
+  document.getElementById('speedVal').textContent = S.speed + 'x';
+  document.getElementById('setSpeed').value = S.speed;
+  saveSettings();
+});
+
+// ===================== ROSARY SEQUENCE BUILDER =====================
+function buildRosarySequence() {
+  const p = getP();
+  const seq = [];
+  const m = currentMystery;
+
+  // Opening
+  seq.push({ label: 'Sign of the Cross', key: 'signCross', beadType: 'cross', decade: 0 });
+  seq.push({ label: "Apostles' Creed", key: 'creed', beadType: 'cross', decade: 0 });
+  seq.push({ label: 'Our Father', key: 'ourFather', beadType: 'of', decade: 0 });
+  seq.push({ label: 'Hail Mary — for Faith', key: 'hailMary', beadType: 'hm', decade: 0, hmNum: 1 });
+  seq.push({ label: 'Hail Mary — for Hope', key: 'hailMary', beadType: 'hm', decade: 0, hmNum: 2 });
+  seq.push({ label: 'Hail Mary — for Charity', key: 'hailMary', beadType: 'hm', decade: 0, hmNum: 3 });
+  seq.push({ label: 'Glory Be', key: 'gloryBe', beadType: 'connector', decade: 0 });
+
+  // 5 Decades
+  for (let d = 0; d < 5; d++) {
+    const mys = mysteries[m][d];
+    seq.push({ label: `${d+1}${getOrd(d+1)} Mystery: ${mys.t}`, key: 'announce', text: mys.d, beadType: 'announce', decade: d + 1, mystery: mys });
+    seq.push({ label: 'Our Father', key: 'ourFather', beadType: 'of', decade: d + 1 });
+    for (let h = 1; h <= 10; h++) {
+      seq.push({ label: `Hail Mary ${h}/10`, key: 'hailMary', beadType: 'hm', decade: d + 1, hmNum: h });
+    }
+    seq.push({ label: 'Glory Be', key: 'gloryBe', beadType: 'gb', decade: d + 1 });
+
+    // Custom decade prayers
+    S.decadePrayers.forEach(pk => {
+      if (p[pk]) {
+        seq.push({ label: getPrayerLabel(pk), key: pk, beadType: 'extra', decade: d + 1 });
+      } else if (S.customPrayers[pk]) {
+        seq.push({ label: S.customPrayers[pk].name || 'Custom Prayer', key: 'custom', text: S.customPrayers[pk].text, beadType: 'extra', decade: d + 1 });
+      }
+    });
+  }
+
+  // Closing
+  S.closingPrayers.forEach(pk => {
+    if (p[pk]) {
+      seq.push({ label: getPrayerLabel(pk), key: pk, beadType: 'closing', decade: 6 });
+    } else if (S.customPrayers[pk]) {
+      seq.push({ label: S.customPrayers[pk].name || 'Custom Prayer', key: 'custom', text: S.customPrayers[pk].text, beadType: 'closing', decade: 6 });
+    }
+  });
+
+  rosarySequence = seq;
+}
+
+function getOrd(n) { return n===1?'st':n===2?'nd':n===3?'rd':'th'; }
+
+function getPrayerLabel(key) {
+  const labels = {
+    fatima: 'Fatima Prayer', hailHolyQueen: 'Hail, Holy Queen', finalPrayer: 'Closing Prayer',
+    stMichael: 'Prayer to St. Michael', closingSign: 'Sign of the Cross',
+    eternalRest: 'Eternal Rest', signCross: 'Sign of the Cross', creed: "Apostles' Creed",
+    ourFather: 'Our Father', hailMary: 'Hail Mary', gloryBe: 'Glory Be'
+  };
+  return labels[key] || key;
+}
+
+// ===================== ROSARY NAVIGATION =====================
+function startRosary() {
+  showScreen('rosaryScreen');
+  rosaryStep = -1;
+  buildRosarySequence();
+  updateRosaryDisplay();
+  drawBeads();
+  if (S.wakelock) toggleWakeLock(document.getElementById('setWakeTog'));
+  document.getElementById('nextBtn').textContent = 'Start ➡';
+}
+
+function nextStep() {
+  if (rosaryStep < rosarySequence.length - 1) {
+    rosaryStep++;
+    updateRosaryDisplay();
+    if (navigator.vibrate) navigator.vibrate(15);
+    if (autoPlayActive) {
+      setTimeout(() => autoPlayNext(), 200);
+    }
+  } else if (rosaryStep >= rosarySequence.length - 1) {
+    // Completed
+    document.getElementById('ppText').textContent = '🙏 The Rosary is complete. God bless you.';
+    document.getElementById('ppLabel').textContent = 'Rosary Complete';
+    document.getElementById('nextBtn').textContent = '✨ Done';
+    // Could track stats here
+  }
+}
+
+function prevStep() {
+  if (rosaryStep > 0) {
+    rosaryStep--;
+    updateRosaryDisplay();
+  }
+}
+
+function resetRosary() {
+  speechSynthesis.cancel();
+  autoPlayActive = false;
+  document.getElementById('chipAutoPlay').classList.remove('act');
+  rosaryStep = -1;
+  updateRosaryDisplay();
+  drawBeads();
+}
+
+function updateRosaryDisplay() {
+  if (rosaryStep < 0) {
+    document.getElementById('ppLabel').textContent = 'Begin the Rosary';
+    document.getElementById('ppCount').textContent = '';
+    document.getElementById('ppMystery').textContent = currentMystery + ' Mysteries';
+    document.getElementById('ppScripture').textContent = '';
+    document.getElementById('ppText').textContent = 'Press Start to begin praying.';
+    document.getElementById('pbar').style.width = '0%';
+    document.getElementById('nextBtn').textContent = 'Start ➡';
+    drawBeads();
+    return;
+  }
+
+  const step = rosarySequence[rosaryStep];
+  const p = getP();
+
+  document.getElementById('ppLabel').textContent = step.label;
+  document.getElementById('ppCount').textContent = `${rosaryStep + 1} / ${rosarySequence.length}`;
+
+  // Mystery info
+  let mysteryText = '';
+  let scriptureText = '';
+  if (step.mystery) {
+    mysteryText = step.mystery.d;
+    scriptureText = step.mystery.s;
+  } else if (step.decade >= 1 && step.decade <= 5) {
+    const mys = mysteries[currentMystery][step.decade - 1];
+    mysteryText = mys.t;
+  }
+  document.getElementById('ppMystery').textContent = mysteryText;
+  document.getElementById('ppScripture').textContent = scriptureText;
+
+  // Prayer text
+  let text = '';
+  if (step.key === 'announce') {
+    const mys = step.mystery;
+    text = mys.d + '\n\n' + (mys.r || '');
+  } else if (step.key === 'custom') {
+    text = step.text || '';
+  } else {
+    text = p[step.key] || '';
+  }
+  document.getElementById('ppText').textContent = text;
+
+  // Progress
+  const pct = ((rosaryStep + 1) / rosarySequence.length * 100);
+  document.getElementById('pbar').style.width = pct + '%';
+
+  document.getElementById('nextBtn').textContent = rosaryStep >= rosarySequence.length - 1 ? '✨ Complete' : 'Next ➡';
+
+  drawBeads();
+  updateTextView();
+}
+
+// ===================== VIEW TOGGLE =====================
+function setView(v) {
+  currentView = v;
+  document.getElementById('vbtnVisual').classList.toggle('act', v === 'visual');
+  document.getElementById('vbtnText').classList.toggle('act', v === 'text');
+  document.getElementById('beadArea').classList.toggle('hidden', v !== 'visual');
+  document.getElementById('textArea').classList.toggle('visible', v === 'text');
+  if (v === 'text') updateTextView();
+}
+
+function updateTextView() {
+  if (currentView !== 'text') return;
+  const container = document.getElementById('textArea');
+  const p = getP();
+  container.innerHTML = '';
+
+  rosarySequence.forEach((step, i) => {
+    const div = document.createElement('div');
+    div.className = 'pcard' + (i === rosaryStep ? ' active-card fade-in' : '');
+    let text = '';
+    if (step.key === 'announce') text = step.mystery.d + '\n' + (step.mystery.r || '');
+    else if (step.key === 'custom') text = step.text || '';
+    else text = p[step.key] || '';
+
+    // Only show text for current and nearby steps to save memory
+    if (Math.abs(i - rosaryStep) <= 3 || rosaryStep < 0) {
+      div.innerHTML = `<div class="pn">${step.label}</div><div class="pb">${text}</div>`;
+    } else {
+      div.innerHTML = `<div class="pn">${step.label}</div>`;
+      div.style.opacity = '0.4';
+    }
+    div.onclick = () => { rosaryStep = i; updateRosaryDisplay(); };
+    container.appendChild(div);
+  });
+
+  // Scroll active into view
+  const active = container.querySelector('.active-card');
+  if (active) active.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+// ===================== SVG BEAD DRAWING =====================
+function drawBeads() {
+  const svg = document.getElementById('beadSvg');
+  svg.innerHTML = '';
+  const W = 360, H = 400;
+  const cx = W / 2, cy = 170;
+  const rx = 120, ry = 110;
+
+  // Build physical bead positions
+  // Stem: cross, OF, 3HM, connector (going down from the loop)
+  const stemX = cx;
+  const stemBeads = [
+    { x: stemX, y: 380, type: 'cross', seq: 0 }, // cross = steps 0,1
+    { x: stemX, y: 345, type: 'of', seq: 2 },     // OF
+    { x: stemX, y: 320, type: 'hm', seq: 3 },
+    { x: stemX, y: 298, type: 'hm', seq: 4 },
+    { x: stemX, y: 276, type: 'hm', seq: 5 },
+  ];
+
+  // Loop beads: 5 groups of (OF + 10 HM) = 55 beads
+  const loopBeads = [];
+  const totalLoop = 55;
+  for (let i = 0; i < totalLoop; i++) {
+    const angle = Math.PI * 0.5 + (i / totalLoop) * Math.PI * 2;
+    const x = cx + rx * Math.cos(angle);
+    const y = cy + ry * Math.sin(angle);
+    const group = Math.floor(i / 11);
+    const inGroup = i % 11;
+    loopBeads.push({ x, y, type: inGroup === 0 ? 'of' : 'hm' });
+  }
+
+  // Map sequence steps to bead positions
+  // seq 0,1 = cross; 2 = OF; 3,4,5 = HM; 6 = glory (virtual on connector)
+  // Then decades: each decade has announce(virtual), OF, 10HM, glory(virtual), extras(virtual)
+
+  // Draw chain lines
+  let chainPath = '';
+  // Stem chain
+  stemBeads.forEach((b, i) => {
+    chainPath += (i === 0 ? 'M' : 'L') + ` ${b.x} ${b.y} `;
+  });
+  // Connect to loop bottom
+  chainPath += `L ${cx} ${cy + ry} `;
+  // Loop chain
+  loopBeads.forEach((b, i) => {
+    chainPath += (i === 0 ? 'M' : 'L') + ` ${b.x} ${b.y} `;
+  });
+  // Close loop
+  chainPath += `L ${loopBeads[0].x} ${loopBeads[0].y}`;
+
+  const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  path.setAttribute('d', chainPath);
+  path.setAttribute('stroke', 'var(--border)');
+  path.setAttribute('stroke-width', '1.5');
+  path.setAttribute('fill', 'none');
+  svg.appendChild(path);
+
+  // Map rosary steps to physical bead indices
+  // Find which physical bead each step maps to
+  let stepToBeadMap = [];
+  let physBeadIdx = 0;
+
+  // Steps 0,1 -> cross bead (stemBeads[0])
+  stepToBeadMap[0] = { pos: stemBeads[0], ring: 'stem' };
+  stepToBeadMap[1] = { pos: stemBeads[0], ring: 'stem' };
+  // Step 2 -> OF (stemBeads[1])
+  stepToBeadMap[2] = { pos: stemBeads[1], ring: 'stem' };
+  // Steps 3,4,5 -> HM (stemBeads 2,3,4)
+  stepToBeadMap[3] = { pos: stemBeads[2], ring: 'stem' };
+  stepToBeadMap[4] = { pos: stemBeads[3], ring: 'stem' };
+  stepToBeadMap[5] = { pos: stemBeads[4], ring: 'stem' };
+  // Step 6 -> glory be (virtual, at connector point)
+  stepToBeadMap[6] = { pos: { x: cx, y: cy + ry }, ring: 'virtual' };
+
+  // Decades on loop
+  let loopIdx = 0;
+  let seqIdx = 7;
+  for (let d = 0; d < 5; d++) {
+    // Announce (virtual - same as OF bead)
+    stepToBeadMap[seqIdx] = { pos: loopBeads[loopIdx], ring: 'virtual' };
+    seqIdx++;
+    // OF
+    stepToBeadMap[seqIdx] = { pos: loopBeads[loopIdx], ring: 'loop' };
+    seqIdx++;
+    loopIdx++;
+    // 10 HM
+    for (let h = 0; h < 10; h++) {
+      stepToBeadMap[seqIdx] = { pos: loopBeads[loopIdx], ring: 'loop' };
+      seqIdx++;
+      loopIdx++;
+    }
+    // Glory be + extras (virtual, on last HM)
+    const lastHM = loopBeads[loopIdx - 1];
+    while (seqIdx < rosarySequence.length && rosarySequence[seqIdx] &&
+           (rosarySequence[seqIdx].beadType === 'gb' || rosarySequence[seqIdx].beadType === 'extra') &&
+           rosarySequence[seqIdx].decade === d + 1) {
+      stepToBeadMap[seqIdx] = { pos: lastHM, ring: 'virtual' };
+      seqIdx++;
+    }
+  }
+  // Closing prayers (virtual at top)
+  while (seqIdx < rosarySequence.length) {
+    stepToBeadMap[seqIdx] = { pos: { x: cx, y: cy - ry - 20 }, ring: 'virtual' };
+    seqIdx++;
+  }
+
+  // Draw stem beads
+  stemBeads.forEach((b, i) => {
+    const r = b.type === 'cross' ? 14 : b.type === 'of' ? 10 : 7;
+    drawBead(svg, b.x, b.y, r, b.type, isBeadActive(b, 'stem'));
+  });
+
+  // Draw loop beads
+  loopBeads.forEach((b, i) => {
+    const r = b.type === 'of' ? 10 : 6;
+    drawBead(svg, b.x, b.y, r, b.type, isLoopBeadActive(i));
+  });
+
+  function isBeadActive(bead, ring) {
+    if (rosaryStep < 0) return false;
+    const mapped = stepToBeadMap[rosaryStep];
+    if (!mapped) return false;
+    return mapped.pos === bead && mapped.ring !== 'virtual';
+  }
+
+  function isLoopBeadActive(loopIndex) {
+    if (rosaryStep < 0) return false;
+    const mapped = stepToBeadMap[rosaryStep];
+    if (!mapped || mapped.ring !== 'loop') return false;
+    // Check if mapped position matches this loop bead
+    return mapped.pos === loopBeads[loopIndex];
+  }
+
+  // Check all steps to highlight current bead
+  // Simpler approach: find the physical bead for current step
+  if (rosaryStep >= 0 && stepToBeadMap[rosaryStep]) {
+    const cur = stepToBeadMap[rosaryStep];
+    // Add glow at current position
+    const glow = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    glow.setAttribute('cx', cur.pos.x);
+    glow.setAttribute('cy', cur.pos.y);
+    glow.setAttribute('r', '18');
+    glow.setAttribute('fill', 'none');
+    glow.setAttribute('stroke', 'var(--accent)');
+    glow.setAttribute('stroke-width', '2');
+    glow.setAttribute('opacity', '0.6');
+    glow.innerHTML = '<animate attributeName="r" values="14;22;14" dur="2s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.6;0.2;0.6" dur="2s" repeatCount="indefinite"/>';
+    svg.appendChild(glow);
+  }
+}
+
+function drawBead(svg, x, y, r, type, active) {
+  const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+  circle.setAttribute('cx', x);
+  circle.setAttribute('cy', y);
+  circle.setAttribute('r', r);
+
+  if (type === 'cross') {
+    circle.setAttribute('fill', 'var(--accent)');
+    circle.setAttribute('stroke', 'var(--accent2)');
+    circle.setAttribute('stroke-width', '2');
+    // Add cross text
+    const t = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    t.setAttribute('x', x);
+    t.setAttribute('y', y + 5);
+    t.setAttribute('text-anchor', 'middle');
+    t.setAttribute('fill', 'var(--bg1)');
+    t.setAttribute('font-size', '16');
+    t.textContent = '✝';
+    svg.appendChild(circle);
+    svg.appendChild(t);
+    return;
+  }
+
+  if (type === 'of') {
+    circle.setAttribute('fill', 'var(--accent)');
+    circle.setAttribute('opacity', '0.9');
+  } else {
+    circle.setAttribute('fill', 'var(--accent2)');
+    circle.setAttribute('opacity', '0.7');
+  }
+  circle.setAttribute('stroke', 'none');
+  svg.appendChild(circle);
+}
+
+// ===================== CUSTOMIZE PRAYERS =====================
+let custTarget = '';
+function openCustomize(target) {
+  custTarget = target;
+  document.getElementById('custModal').classList.add('vis');
+  const title = target === 'decade' ? 'Decade Prayers (after Glory Be)' : 'Closing Prayers';
+  document.getElementById('custTitle').textContent = title;
+  renderCustList();
+}
+
+function closeCustomize() {
+  document.getElementById('custModal').classList.remove('vis');
+  if (rosaryStep >= 0) { buildRosarySequence(); updateRosaryDisplay(); }
+}
+
+function renderCustList() {
+  const list = document.getElementById('custList');
+  const arr = custTarget === 'decade' ? S.decadePrayers : S.closingPrayers;
+  list.innerHTML = '';
+  arr.forEach((pk, i) => {
+    const div = document.createElement('div');
+    div.className = 'cust-item';
+    const name = S.customPrayers[pk] ? S.customPrayers[pk].name : getPrayerLabel(pk);
+    div.innerHTML = `
+      <span class="ci-name">${name}</span>
+      <button onclick="moveCustPrayer(${i},-1)">⬆</button>
+      <button onclick="moveCustPrayer(${i},1)">⬇</button>
+      <button onclick="removeCustPrayer(${i})">✕</button>
+    `;
+    list.appendChild(div);
+  });
+
+  // Available prayers to add
+  const available = ['fatima','eternalRest','hailHolyQueen','finalPrayer','stMichael','closingSign'];
+  const notAdded = available.filter(p => !arr.includes(p));
+  if (notAdded.length > 0) {
+    const addDiv = document.createElement('div');
+    addDiv.style.cssText = 'margin-top:8px;display:flex;gap:4px;flex-wrap:wrap;';
+    notAdded.forEach(pk => {
+      const btn = document.createElement('button');
+      btn.className = 'achip';
+      btn.textContent = '+ ' + getPrayerLabel(pk);
+      btn.onclick = () => { arr.push(pk); saveSettings(); renderCustList(); };
+      addDiv.appendChild(btn);
+    });
+    list.appendChild(addDiv);
+  }
+}
+
+function moveCustPrayer(i, dir) {
+  const arr = custTarget === 'decade' ? S.decadePrayers : S.closingPrayers;
+  const ni = i + dir;
+  if (ni < 0 || ni >= arr.length) return;
+  [arr[i], arr[ni]] = [arr[ni], arr[i]];
+  saveSettings();
+  renderCustList();
+}
+
+function removeCustPrayer(i) {
+  const arr = custTarget === 'decade' ? S.decadePrayers : S.closingPrayers;
+  arr.splice(i, 1);
+  saveSettings();
+  renderCustList();
+}
+
+function addCustomPrayer() {
+  const input = document.getElementById('custInput');
+  const text = input.value.trim();
+  if (!text) return;
+  const id = 'custom_' + Date.now();
+  S.customPrayers[id] = { name: text.substring(0, 40), text: text };
+  const arr = custTarget === 'decade' ? S.decadePrayers : S.closingPrayers;
+  arr.push(id);
+  input.value = '';
+  saveSettings();
+  renderCustList();
+}
+
+// ===================== PLACEHOLDERS =====================
+function startDivineMercy() {
+  alert('Divine Mercy Chaplet coming in Stage 2!');
+}
+function startStations() {
+  alert('Stations of the Cross coming in Stage 2!');
+}
+
+// ===================== KEYBOARD =====================
+document.addEventListener('keydown', e => {
+  if (document.getElementById('rosaryScreen').classList.contains('active')) {
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); nextStep(); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); prevStep(); }
+  }
+});
+
+// ===================== START =====================
+init();
+</script>
+</body>
+</html>
